@@ -142,8 +142,8 @@ def main() -> int:
     if meta.get("repoLabel") and meta["repo"].split("github.com/")[-1] != meta["repoLabel"]:
         fail("meta.repo y meta.repoLabel no coinciden")
 
-    if len(projects) != 9:
-        fail(f"se esperaban 9 proyectos y hay {len(projects)}")
+    if len(projects) != 8:
+        fail(f"se esperaban 8 proyectos y hay {len(projects)}")
     modules = [p for p in projects if p.get("kind") == "module"]
     if [p.get("order") for p in modules] != list(range(1, 9)):
         fail("los 8 módulos deben tener order 1..8")
@@ -191,7 +191,7 @@ def main() -> int:
             first = text.splitlines()[0] if text else ""
             checks = {
                 "H1 con 'Piscina de Ciberseguridad 42'": "Piscina de Ciberseguridad 42" in first,
-                "ficha (Módulo/Anexo + Stack + Puntos de interés + Verificado)": all(s in text for s in ("**Stack:**", "**Puntos de interés:**", "**Verificado:**")) and ("**Módulo " in text or "**Anexo" in text),
+                "ficha (Módulo + Stack + Puntos de interés + Verificado)": all(s in text for s in ("**Stack:**", "**Puntos de interés:**", "**Verificado:**")) and "**Módulo " in text,
                 "sección Aprendizajes clave": "## Aprendizajes clave" in text,
                 "sección Notas de seguridad y ética": "## Notas de seguridad y ética" in text,
                 "sección Punto final — aprendizaje": "## Punto final — aprendizaje" in text and "docs/04_APRENDIZAJE.md" in text,

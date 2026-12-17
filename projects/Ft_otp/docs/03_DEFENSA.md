@@ -190,8 +190,7 @@ y nivel M, que es lo que necesita una URI `otpauth://`, no cualquier QR del mund
 
 ## 4. Las trampas del módulo (y cómo están evitadas)
 
-Salen de leer 16 repos de compañeros; están documentadas en
-`../ft_otp_research/INVESTIGACION_FT_OTP.md`.
+Salen de leer 16 repos de compañeros.
 
 | Trampa | Qué hace | Aquí |
 |---|---|---|

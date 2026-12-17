@@ -47,10 +47,6 @@ window.PISCINA_DATA = {
     {
       "id": "sqli",
       "label": "SQLi"
-    },
-    {
-      "id": "investigacion",
-      "label": "Investigación"
     }
   ],
   "projects": [
@@ -631,63 +627,6 @@ window.PISCINA_DATA = {
         }
       ],
       "checks": 26
-    },
-    {
-      "id": "ft-otp-research",
-      "order": 9,
-      "module": "Anexo de investigación",
-      "kind": "anexo",
-      "name": "ft_otp_research",
-      "path": "projects/ft_otp_research",
-      "accent": "#c084fc",
-      "icon": "book",
-      "domain": "Investigación y verificación",
-      "tags": [
-        "cripto",
-        "investigacion"
-      ],
-      "tagline": "El cuaderno de campo que convirtió el subject de ft_otp en 13 comprobaciones.",
-      "summary": "Investigación de repositorios de alumnos (93 rastreados, 16 clonados, 10 ejecutados) y kit de cinco herramientas: oráculo HOTP/TOTP, reloj congelado, batería de aceptación y dos scripts Docker con oathtool.",
-      "stack": [
-        "Python 3 (stdlib)",
-        "Docker",
-        "oathtool",
-        "libfaketime",
-        "GitHub API"
-      ],
-      "highlights": [
-        "oracle.py: las seis líneas del algoritmo, validadas contra oathtool 2.6.7 en 8 medidas y los RFC.",
-        "run_fixed.py: congela time.time() para pruebas deterministas sin esperar 30 s.",
-        "check_ft_otp.py: 13 comprobaciones de contrato; bin_check.sh prueba binarios compilados en Debian.",
-        "Hallazgo repetido: los fallos son de contrato o «cifrado» teatral, no de algoritmo."
-      ],
-      "verified": "oráculo = oathtool",
-      "verifiedDetail": "8/8 medidas coinciden con oathtool 2.6.7 (claves de 64 y 128 hex); Ft_otp supera la batería 13/13 y sus 80 tests; los repos en Go/C++/Rust se leyeron contra vectores pero no se compilaron en este host.",
-      "metrics": [
-        [
-          "13/13",
-          "aceptación"
-        ],
-        [
-          "93",
-          "repos rastreados"
-        ]
-      ],
-      "docs": [
-        {
-          "label": "README",
-          "path": "projects/ft_otp_research/README.md"
-        },
-        {
-          "label": "Investigación",
-          "path": "projects/ft_otp_research/INVESTIGACION_FT_OTP.md"
-        },
-        {
-          "label": "Aprendizaje",
-          "path": "projects/ft_otp_research/docs/04_APRENDIZAJE.md"
-        }
-      ],
-      "checks": 0
     }
   ]
 };

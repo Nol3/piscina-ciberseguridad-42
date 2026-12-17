@@ -42,12 +42,3 @@ jobs:
             (cd "$dir" && python -m unittest discover -s tests)
             echo "::endgroup::"
           done
-      - name: Kit de investigación (oráculo y batería de aceptación sobre ft_otp)
-        env:
-          FT_OTP_PASSPHRASE: lab-test
-        run: |
-          set -e
-          KEY=3132333435363738393031323334353637383930313233343536373839303132
-          test "$(python projects/ft_otp_research/tools/oracle.py --key $KEY --at 1111111109)" = "138967"
-          test "$(python projects/ft_otp_research/tools/oracle.py --key $KEY --at 1111111260)" = "026349"
-          python projects/ft_otp_research/tools/check_ft_otp.py --prog projects/Ft_otp/ft_otp

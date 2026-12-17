@@ -1,8 +1,7 @@
 # Piscina de Ciberseguridad 42
 
 Los **8 módulos** de la Piscine Pedago de Ciberseguridad de 42 (Málaga)
-resueltos, verificados y explicados, más un anexo de investigación. Cada
-proyecto es autocontenido: su programa o laboratorio, sus tests y una carpeta
+resueltos, verificados y explicados. Cada proyecto es autocontenido: su programa o laboratorio, sus tests y una carpeta
 `docs/` con el subject, la guía de estudio, el guion de defensa y el aprendizaje
 final.
 
@@ -28,9 +27,8 @@ final.
 | 6 | **Iron Dome** *(opcional)* | Daemon de detección: lectura masiva, cripto y entropía de Shannon | Python 3 stdlib · `/proc` · Docker | 27 checks | [Leer](projects/Iron_dome/README.md) |
 | 7 | **Inquisitor** | ARP poisoning full-duplex + sniffer de FTP con libpcap que restaura al salir | C11 · libpcap · Docker lab | 22 checks | [Leer](projects/Inquisitor/README.md) |
 | 8 | **Vaccine** | Escáner de SQLi (error, boolean, union, time) con volcado multi-motor | Python 3 stdlib · SQLite · MariaDB | 26 checks | [Leer](projects/Vaccine/README.md) |
-| — | **ft_otp_research** | Anexo: investigación de repos y kit de verificación (oráculo, reloj congelado, 13 checks) | Python 3 stdlib · Docker · oathtool | oráculo = oathtool | [Leer](projects/ft_otp_research/README.md) |
 
-**Total: 9 proyectos · 230 comprobaciones en verde.**
+**Total: 8 proyectos · 230 comprobaciones en verde.**
 
 ## Estructura
 
@@ -55,8 +53,7 @@ piscina-ciberseguridad-42/
 │   ├── Stockholm/                # módulo 5
 │   ├── Iron_dome/                # módulo 6 (opcional)
 │   ├── Inquisitor/               # módulo 7
-│   ├── Vaccine/                  # módulo 8
-│   └── ft_otp_research/          # anexo del módulo 2
+│   └── Vaccine/                  # módulo 8
 └── .github/workflows/ci.yml      # QA de datos/enlaces + suites unitarias
 ```
 
@@ -87,7 +84,6 @@ Makefile / Dockerfile / docker-compose.yml
 | Iron Dome | `make test` · `make docker-test` | Python 3.8+ y Docker (integración root) |
 | Inquisitor | `make test` · `make lab-test` | Docker (el lab levanta 3 contenedores) |
 | Vaccine | `make test` · `make lab-test` | Python 3.8+ y Docker (SQLite + MariaDB) |
-| ft_otp_research | `python3 tools/oracle.py --help` · `python3 tools/check_ft_otp.py --prog …` | Python 3.8+; Docker para `bin_check.sh` |
 
 El detalle de cada suite (qué cubre y con qué resultado) está en su README y en
 `docs/00_EMPEZAR_AQUI.md`.
@@ -125,8 +121,8 @@ Pages → Custom domain* (o en el proyecto de Vercel correspondiente).
 
 ## Releases por módulo
 
-Cada módulo y el anexo tienen su propia release en GitHub con el resumen, las
-cifras verificadas y los enlaces a su README:
+Cada módulo tiene su propia release en GitHub con el resumen, las cifras
+verificadas y los enlaces a su README:
 
 | Módulo | Release |
 |---|---|
@@ -138,7 +134,6 @@ cifras verificadas y los enlaces a su README:
 | 6 · Iron Dome | [modulo-06-iron-dome](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-06-iron-dome) |
 | 7 · Inquisitor | [modulo-07-inquisitor](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-07-inquisitor) |
 | 8 · Vaccine | [modulo-08-vaccine](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-08-vaccine) |
-| Anexo · ft_otp_research | [anexo-ft-otp-research](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/anexo-ft-otp-research) |
 
 ## Seguridad y ética
 

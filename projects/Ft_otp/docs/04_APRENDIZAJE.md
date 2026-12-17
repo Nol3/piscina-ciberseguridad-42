@@ -44,7 +44,6 @@ y explica por qué comparar con `hmac.compare_digest`.
 | [`02_GUIA_DE_ESTUDIO.md`](02_GUIA_DE_ESTUDIO.md) | HMAC, truncado, vault, QR, GUI |
 | [`03_DEFENSA.md`](03_DEFENSA.md) | demo, matriz y 14 preguntas |
 | [`NOTAS.md`](NOTAS.md) | OTP, 2FA, ataques, PBKDF2, QR |
-| `../ft_otp_research/` | investigación y kit de verificación (oráculo) |
 | Guía de estudio | `docs/02_GUIA_DE_ESTUDIO.md` |
 
 ## 5. Siguiente paso
