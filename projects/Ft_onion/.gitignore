@@ -1,0 +1,11 @@
+# estado del contenedor (el .onion y las claves se generan al arrancar)
+hidden_service/
+*.onion
+
+# python
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# logs
+*.log

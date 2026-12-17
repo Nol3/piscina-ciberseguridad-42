@@ -1,0 +1,8 @@
+# Binario compilado por el Dockerfile, no se versiona
+inquisitor
+*.o
+
+# basura de python/tests
+__pycache__/
+*.pyc
+.DS_Store

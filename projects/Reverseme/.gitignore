@@ -1,0 +1,6 @@
+# Los binarios del intra no viven aquí
+patched/
+*.o
+*.out
+__pycache__/
+.DS_Store

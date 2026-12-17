@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""ft_otp - módulo 2 de la Piscine de Ciberseguridad de 42.
+
+    ./ft_otp -g key.hex                  guarda la semilla cifrada en ft_otp.key
+    ./ft_otp -k ft_otp.key               imprime el código de 6 dígitos actual
+    ./ft_otp -g key.hex -q seed.png      bonus: QR con la semilla
+    ./ft_otp -k ft_otp.key --counter 3   RFC 4226: HOTP con ese contador
+    ./ft_otp --gui                       bonus: lo mismo en una ventana
+
+Notas de diseño (lo que pregunta el evaluador):
+
+  * Solo librería estándar, y ninguna librería de TOTP: HMAC-SHA1 y el truncado
+    dinámico están en ftotp/hotp.py, veinte líneas.  Usar pyotp o similar está
+    prohibido por el subject y puntúa cero.
+  * La semilla se toma del fichero byte a byte (bytes.fromhex) y se usa entera.
+    Es lo que hace oathtool y la única forma de que los dos coincidan.
+  * -g acepta una ruta y, si ese fichero no existe, una cadena hexadecimal
+    suelta: el subject describe el argumento como "a hexadecimal key" pero su
+    ejemplo pasa key.txt.  Aceptar las dos cuesta un if.
+  * ft_otp.key va cifrado con una contraseña, nunca con una clave guardada al
+    lado: PBKDF2 + HMAC-CTR + etiqueta HMAC, explicado en ftotp/vault.py.
+  * Los errores van a stderr y salen con 1; los de uso salen con 2 (argparse).
+  * Nada exige un terminal: si stdin no es una tty y no hay contraseña, el
+    programa lo dice en vez de quedarse colgado esperando.
+"""
+
+import argparse
+import getpass
+import os
+import sys
+
+from ftotp import __version__, qr
+from ftotp import hotp as otp
+from ftotp import vault
+
+KEY_FILE = "ft_otp.key"
+PASSPHRASE_ENV = "FT_OTP_PASSPHRASE"
+PROGRAM = "./ft_otp"
+
+
+class Failure(Exception):
+    """Un error que se le cuenta al usuario en una línea, sin traza."""
+
+
+def counter_value(text):
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError("%r is not an integer" % text) from None
+    if value < 0:
+        raise argparse.ArgumentTypeError("counter cannot be negative")
+    return value
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(
+        prog=PROGRAM,
+        description="Store a hexadecimal seed encrypted and generate one-time "
+                    "passwords from it (RFC 4226 / RFC 6238).",
+    )
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument(
+        "-g", "--generate", metavar="FILE",
+        help="read the hexadecimal seed from FILE (a bare hex string also works) "
+             "and save it encrypted in %s" % KEY_FILE,
+    )
+    action.add_argument(
+        "-k", "--key", metavar="FILE",
+        help="decrypt FILE and print the six-digit code of the current step",
+    )
+    parser.add_argument(
+        "-q", "--qr", metavar="PNG",
+        help="also write the seed as a QR code for an authenticator app",
+    )
+    parser.add_argument(
+        "--counter", type=counter_value, metavar="N",
+        help="HOTP mode: use counter N instead of the clock (RFC 4226 check)",
+    )
+    parser.add_argument(
+        "--passphrase-file", metavar="FILE",
+        help="read the passphrase from FILE instead of prompting "
+             "(or set %s)" % PASSPHRASE_ENV,
+    )
+    parser.add_argument("--gui", action="store_true", help="open the graphical window")
+    parser.add_argument("--version", action="version", version="%(prog)s " + __version__)
+    return parser.parse_args(argv)
+
+
+def read_seed(source):
+    """Contenido de -g: un fichero si existe, y si no una cadena hexadecimal."""
+    if os.path.isfile(source):
+        try:
+            with open(source, "r", encoding="utf-8", errors="replace") as handle:
+                return otp.load_secret(handle.read())
+        except OSError as exc:
+            raise Failure("cannot read %s: %s" % (source, exc.strerror or exc))
+    compact = "".join(source.split())
+    if compact and all(char in "0123456789abcdefABCDEF" for char in compact):
+        try:
+            return otp.load_secret(source)
+        except otp.SecretError as exc:
+            raise Failure(str(exc)) from None
+    raise Failure("%s is neither a readable file nor a hexadecimal key" % source)
+
+
+def ask_passphrase(confirm, path=None):
+    """Contraseña del fichero: de --passphrase-file, del entorno o por teclado."""
+    if path:
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                passphrase = handle.read().rstrip("\r\n")
+        except OSError as exc:
+            raise Failure("cannot read %s: %s" % (path, exc.strerror or exc))
+        if not passphrase:
+            raise Failure("the passphrase file is empty")
+        return passphrase
+
+    from_env = os.environ.get(PASSPHRASE_ENV)
+    if from_env:
+        return from_env
+
+    if not sys.stdin.isatty():
+        raise Failure("no passphrase available: use --passphrase-file or set %s"
+                      % PASSPHRASE_ENV)
+
+    prompt = ("New passphrase for %s: " % KEY_FILE if confirm
+              else "Passphrase for %s: " % KEY_FILE)
+    passphrase = getpass.getpass(prompt)
+    if not passphrase:
+        raise Failure("empty passphrase")
+    if confirm and getpass.getpass("Repeat it: ") != passphrase:
+        raise Failure("the passphrases do not match")
+    return passphrase
+
+
+def write_qr(path, seed):
+    qr.write_png(path, otp.provisioning_uri(seed))
+    print("QR code written to %s." % path, file=sys.stderr)
+
+
+def generate(args):
+    seed = read_seed(args.generate)
+    passphrase = ask_passphrase(confirm=True, path=args.passphrase_file)
+    vault.write(KEY_FILE, vault.encrypt(seed, passphrase))
+    print("Key was successfully saved in %s." % KEY_FILE)
+    if args.qr:
+        write_qr(args.qr, seed)
+    return 0
+
+
+def show_code(args):
+    blob = vault.read(args.key)
+    passphrase = ask_passphrase(confirm=False, path=args.passphrase_file)
+    seed = vault.decrypt(blob, passphrase)
+    if args.counter is None:
+        print(otp.totp(seed))
+    else:
+        print(otp.hotp(seed, args.counter))
+    if args.qr:
+        write_qr(args.qr, seed)
+    return 0
+
+
+def run_gui(args):
+    try:
+        from ftotp import gui
+    except ImportError:
+        raise Failure("tkinter is not available in this Python; "
+                      "-g and -k still work") from None
+    start = args.key if args.key else KEY_FILE
+    return gui.run(start, passphrase_file=args.passphrase_file)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        if args.gui:
+            return run_gui(args)
+        if args.generate is not None:
+            return generate(args)
+        if args.key is not None:
+            return show_code(args)
+        raise Failure("give -g FILE, -k FILE or --gui (see -h)")
+    except Failure as exc:
+        print("%s: error: %s" % (PROGRAM, exc), file=sys.stderr)
+        return 1
+    except (otp.SecretError, vault.VaultError) as exc:
+        print("%s: error: %s" % (PROGRAM, exc), file=sys.stderr)
+        return 1
+    except OSError as exc:
+        name = exc.filename or ""
+        print("%s: error: %s%s" % (PROGRAM, (name + ": ") if name else "",
+                                   exc.strerror or exc), file=sys.stderr)
+        return 1
+    except (KeyboardInterrupt, EOFError):
+        print("", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

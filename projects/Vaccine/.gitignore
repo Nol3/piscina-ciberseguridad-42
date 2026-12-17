@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+vaccine_data.json
+*.json
+!tests/*.json
+.DS_Store

@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""irondome — detector de actividad anómala (42 Cybersecurity Piscine, módulo 6).
+
+    sudo ./irondome [RUTA ...]
+
+Vigila las rutas indicadas (por defecto /home), en segundo plano (daemon),
+y escribe alertas en /var/log/irondome/irondome.log:
+
+  * disk_read : lectura de disco masiva (global o por proceso)
+  * crypto    : proceso criptográfico con uso intensivo de CPU
+  * entropy   : cambio de entropía de un fichero / fichero nuevo de alta entropía
+
+Opciones de ajuste (los valores por defecto son los del subject):
+    --interval S          segundos entre pasadas (2.0)
+    --read-rate-mb N      umbral global de lectura (50 MB/s)
+    --proc-read-mb N      umbral por proceso (25 MB/s)
+    --crypto-cpu N        % de CPU de un proceso cripto (50)
+    --entropy-delta F     cambio mínimo de entropía (0.5 bits/byte)
+    --log-file PATH       por defecto /var/log/irondome/irondome.log
+    --pid-file PATH       por defecto /run/irondome.pid
+    --foreground          no demonizar (depuración y tests)
+"""
+
+import argparse
+import os
+import signal
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from dome import __version__  # noqa: E402
+from dome import daemon, monitor as monitor_mod  # noqa: E402
+
+DEFAULT_PATH = "/home"
+DEFAULT_LOG = "/var/log/irondome/irondome.log"
+DEFAULT_PID = "/run/irondome.pid"
+
+
+def build_parser():
+    p = argparse.ArgumentParser(
+        prog="irondome",
+        description="Monitor de actividad anómala (solo root, Linux).",
+    )
+    p.add_argument("paths", nargs="*", metavar="RUTA",
+                   help="ficheros o carpetas a vigilar (por defecto: %s)" % DEFAULT_PATH)
+    p.add_argument("--interval", type=float, default=2.0, help="segundos entre pasadas")
+    p.add_argument("--read-rate-mb", type=float, default=50.0)
+    p.add_argument("--proc-read-mb", type=float, default=25.0)
+    p.add_argument("--crypto-cpu", type=float, default=50.0)
+    p.add_argument("--entropy-delta", type=float, default=0.5)
+    p.add_argument("--log-file", default=DEFAULT_LOG)
+    p.add_argument("--pid-file", default=DEFAULT_PID)
+    p.add_argument("--foreground", action="store_true",
+                   help="no demonizar; escribe en el log y queda en primer plano")
+    p.add_argument("--version", action="version", version="irondome " + __version__)
+    return p
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+
+    # 1) Solo root (el subject lo exige).
+    if not hasattr(os, "geteuid") or os.geteuid() != 0:
+        sys.stderr.write("irondome: this program can only be run as root\n")
+        return 1
+
+    # 2) Rutas: por defecto /home; si se pasan, que existan al menos una.
+    paths = [os.path.abspath(p) for p in (args.paths or [DEFAULT_PATH])]
+    existing = [p for p in paths if os.path.exists(p)]
+    if not existing:
+        sys.stderr.write("irondome: none of the paths exist: %s\n" % ", ".join(paths))
+        return 2
+    paths = existing
+
+    log = monitor_mod.AlertLog(args.log_file)
+    mon = monitor_mod.Monitor(
+        paths, log,
+        interval=args.interval,
+        read_rate_mb=args.read_rate_mb,
+        proc_read_mb=args.proc_read_mb,
+        crypto_cpu_pct=args.crypto_cpu,
+        entropy_delta=args.entropy_delta,
+    )
+
+    # 3) Línea base de entropía antes de vigilar.
+    count = mon.baseline()
+    log.info("startup", "monitoring %s (%d files in baseline, interval %.1fs)"
+             % (", ".join(paths), count, mon.interval))
+
+    # 4) Daemon (por defecto) o primer plano.
+    if not args.foreground:
+        try:
+            daemon.daemonize()
+        except OSError as exc:
+            sys.stderr.write("irondome: cannot daemonize: %s\n" % exc)
+            return 1
+    if not daemon.write_pidfile(args.pid_file):
+        log.info("startup", "warning: could not write pid file %s" % args.pid_file)
+
+    stop = {"flag": False}
+
+    def handle_signal(signum, frame):
+        stop["flag"] = True
+
+    signal.signal(signal.SIGTERM, handle_signal)
+    signal.signal(signal.SIGINT, handle_signal)
+    if not args.foreground:
+        try:
+            signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        except (AttributeError, ValueError, OSError):
+            pass
+
+    try:
+        while not stop["flag"]:
+            mon.step()
+            deadline = time.time() + mon.interval
+            while not stop["flag"] and time.time() < deadline:
+                time.sleep(min(0.1, max(0.0, deadline - time.time())))
+    except Exception as exc:                   # último cinturón: no morir
+        try:
+            log.alert("internal", "fatal loop error: %s" % exc)
+        except Exception:
+            pass
+    finally:
+        log.info("shutdown", "irondome stopped")
+        daemon.remove_pidfile(args.pid_file)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

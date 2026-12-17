@@ -1,0 +1,18 @@
+# ft_onion — torrc
+#
+# Un servicio oculto v3 que publica lo que hay detrás de dos puertos locales:
+#   .onion:80   -> 127.0.0.1:80   (nginx, la página estática)
+#   .onion:4242 -> 127.0.0.1:4242 (sshd)
+#
+# SocksPort 0: este tor es solo servidor; no abre un proxy SOCKS al exterior.
+# El hostname (.onion) se genera al arrancar en HiddenServiceDir/hostname.
+
+SocksPort 0
+Log notice stdout
+User debian-tor
+DataDirectory /var/lib/tor
+
+HiddenServiceDir /var/lib/tor/hidden_service/
+HiddenServiceVersion 3
+HiddenServicePort 80 127.0.0.1:80
+HiddenServicePort 4242 127.0.0.1:4242

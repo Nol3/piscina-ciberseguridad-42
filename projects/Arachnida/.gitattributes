@@ -1,0 +1,7 @@
+# Los ejecutables se clonan con LF: un CRLF en el shebang rompe ./spider en Linux/macOS.
+* text=auto
+spider text eol=lf
+scorpion text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+Makefile text eol=lf

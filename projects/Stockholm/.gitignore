@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+*.ft
+.DS_Store
+demo-out/

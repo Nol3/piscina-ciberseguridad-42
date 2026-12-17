@@ -1,0 +1,9 @@
+# ft_onion — entorno completo en un contenedor (nginx + tor + sshd).
+# Sin "ports": el host no publica nada; el servicio oculto es la única entrada.
+
+services:
+  onion:
+    build: .
+    image: ft_onion:latest
+    container_name: ft-onion
+    restart: unless-stopped

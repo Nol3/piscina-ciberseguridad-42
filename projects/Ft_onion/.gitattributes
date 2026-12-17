@@ -1,0 +1,11 @@
+# Los ficheros que se ejecutan dentro de Linux tienen que ir en LF.
+* text=auto eol=lf
+
+entrypoint.sh text eol=lf
+tests/verify.sh text eol=lf
+Dockerfile text eol=lf
+Makefile text eol=lf
+*.conf text eol=lf
+*.md text eol=lf
+torrc text eol=lf
+sshd_config text eol=lf

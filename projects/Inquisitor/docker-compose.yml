@@ -1,0 +1,52 @@
+# inquisitor — laboratorio completo con un solo comando:
+#   attacker 10.77.0.10  (el programa, NET_RAW + NET_ADMIN + ip_forward)
+#   client   10.77.0.20  (cliente FTP con ftplib)
+#   ftp      10.77.0.30  (servidor FTP con pyftpdlib)
+#
+# Red fija para que las MAC sean estables y las víctimas estén en la misma L2.
+
+name: inquisitor-lab
+
+services:
+  attacker:
+    build: .
+    image: inquisitor:latest
+    container_name: inquisitor-attacker
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    command: sleep infinity
+    networks:
+      labnet:
+        ipv4_address: 10.77.0.10
+
+  client:
+    image: python:3.12-slim
+    container_name: inquisitor-client
+    depends_on:
+      - ftp
+    volumes:
+      - ./tests:/tests:ro
+    command: sleep infinity
+    networks:
+      labnet:
+        ipv4_address: 10.77.0.20
+
+  ftp:
+    image: python:3.12-slim
+    container_name: inquisitor-ftp
+    volumes:
+      - ./tests:/tests:ro
+    command: sh -c "pip install --no-cache-dir -q pyftpdlib && exec python /tests/ftp_server.py"
+    networks:
+      labnet:
+        ipv4_address: 10.77.0.30
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.77.0.0/24

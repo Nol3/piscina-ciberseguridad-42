@@ -1,0 +1,9 @@
+# LF para todo lo que Linux ejecuta o lee como script.
+* text=auto eol=lf
+
+*.c text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+password text eol=lf
+Makefile text eol=lf
+*.md text eol=lf

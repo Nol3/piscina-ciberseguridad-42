@@ -1,0 +1,21 @@
+# lo que genera el programa y las pruebas
+__pycache__/
+*.py[cod]
+ft_otp.key
+qr-demo.png
+qr-code.png
+seed.png
+key.hex
+*.key
+
+# entornos y herramientas
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# editores y sistemas
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ft_onion — 42 Cybersecurity Piscine</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0b0e14; color: #e6e6e6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    main { max-width: 46rem; padding: 2rem; }
+    h1 { color: #9ece6a; font-size: 1.6rem; margin: 0 0 1rem; }
+    p { line-height: 1.6; margin: .5rem 0; }
+    code { color: #7aa2f7; }
+    .onion { color: #bb9af7; word-break: break-all; }
+    footer { margin-top: 2rem; color: #565f89; font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ft_onion</h1>
+    <p>Página estática servida por <code>nginx</code> como servicio oculto de Tor.</p>
+    <p>HTTP en el puerto <code>80</code> · SSH en el puerto <code>4242</code>.</p>
+    <p>El <code>.onion</code> de este contenedor es el contenido de
+       <code>/var/lib/tor/hidden_service/hostname</code>.</p>
+    <footer>42 Cybersecurity Piscine — módulo 3 — solo para evaluación entre pares.</footer>
+  </main>
+</body>
+</html>

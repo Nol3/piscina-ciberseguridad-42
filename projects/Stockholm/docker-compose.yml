@@ -1,0 +1,11 @@
+# Stockholm — contenedor de laboratorio.
+# El $HOME del contenedor es /home/student: ~/infection es suya y no toca el host.
+
+services:
+  lab:
+    build: .
+    image: stockholm:latest
+    container_name: stockholm-lab
+    stdin_open: true
+    tty: true
+    command: bash

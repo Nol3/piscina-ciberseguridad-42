@@ -1,0 +1,11 @@
+# El programa se ejecuta en Linux/macOS: un CRLF en el shebang lo rompe.
+* text=auto eol=lf
+
+ft_otp      text eol=lf
+*.py        text eol=lf
+*.sh        text eol=lf
+*.md        text eol=lf
+Makefile    text eol=lf
+.gitignore  text eol=lf
+
+*.png       binary

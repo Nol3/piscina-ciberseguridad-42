@@ -1,0 +1,10 @@
+# Iron Dome — contenedor de pruebas (root dentro del contenedor, aislado).
+
+services:
+  lab:
+    build: .
+    image: irondome:latest
+    container_name: irondome-lab
+    stdin_open: true
+    tty: true
+    command: bash

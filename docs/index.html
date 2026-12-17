@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Piscina de Ciberseguridad 42 · 8 módulos explicados desde el código</title>
+  <meta name="description" content="Portal de la Piscina de Ciberseguridad 42: 8 módulos resueltos y verificados (web, criptografía, Tor, reversing, ransomware, detección, ARP y SQLi) con README, documentación y tests.">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Piscina de Ciberseguridad 42">
+  <meta property="og:description" content="8 módulos, 9 proyectos y 230 comprobaciones verificadas. Seguridad explicada desde el código.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='30' font-weight='700' fill='%2322d3ee' text-anchor='middle'%3E42%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Piscina de Ciberseguridad 42",
+    "description": "8 módulos de la Piscina de Ciberseguridad 42 resueltos y verificados, con README, guía de estudio y tests.",
+    "inLanguage": "es",
+    "author": { "@type": "Person", "name": "Alejandro Cárdenas", "alternateName": "Nol3" }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio" aria-label="Piscina de Ciberseguridad 42 — inicio">
+        <span class="logo-mark" aria-hidden="true">42</span>
+        <span class="brand-text">
+          <span class="brand-name">Piscina de Ciberseguridad</span>
+          <span class="brand-tag">Piscine Pedago · 42 Málaga</span>
+        </span>
+      </a>
+      <nav aria-label="Principal">
+        <a href="#proyectos">Proyectos</a>
+        <a href="#ruta">Ruta</a>
+        <a href="#monorepo">Monorepo</a>
+        <a class="nav-ext" href="https://github.com/Nol3/piscina-ciberseguridad-42" data-repo-link rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section id="inicio" class="hero">
+      <div class="wrap">
+        <p class="kicker">42 Málaga · Piscine Pedago de Ciberseguridad</p>
+        <h1>Piscina de <span class="grad">Ciberseguridad</span> 42</h1>
+        <p class="lead">Ocho módulos, nueve proyectos y <strong>230 comprobaciones verificadas</strong>. Del crawler al ARP poisoning, del TOTP a la inyección SQL: cada proyecto con su README, su guía de estudio y su guion de defensa.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#proyectos">Explorar los proyectos</a>
+          <a class="btn btn-ghost" href="https://github.com/Nol3/piscina-ciberseguridad-42" data-repo-link rel="noopener">Ver el monorepo en GitHub</a>
+        </div>
+        <dl class="stats" aria-label="Cifras del proyecto">
+          <div><dt>Módulos</dt><dd>8</dd></div>
+          <div><dt>Proyectos</dt><dd>9</dd></div>
+          <div><dt>Comprobaciones</dt><dd>230</dd></div>
+          <div><dt>Suites en verde</dt><dd>100%</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="proyectos" class="section" aria-labelledby="proyectos-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Catálogo</p>
+          <h2 id="proyectos-title">Los proyectos</h2>
+          <p class="section-sub">Filtra por área, busca por tecnología o abre la ficha de cada proyecto: qué hace, puntos de interés, stack y cómo se verificó.</p>
+        </div>
+
+        <div class="toolbar">
+          <div class="filters" id="filters" role="group" aria-label="Filtrar por área"></div>
+          <label class="search">
+            <span class="visually-hidden">Buscar proyecto</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="search" type="search" placeholder="Buscar: Tor, SQLi, EXIF…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+
+        <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+        <div class="grid" id="project-grid"></div>
+        <p class="empty" id="empty" hidden>No hay proyectos que coincidan. Prueba con otra área o búsqueda.</p>
+      </div>
+    </section>
+
+    <section id="ruta" class="section section-alt" aria-labelledby="ruta-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Orden de la piscine</p>
+          <h2 id="ruta-title">Ruta de estudio</h2>
+          <p class="section-sub">Ocho módulos en orden: cada uno añade una capa sobre el anterior. El anexo de investigación acompaña al módulo 2.</p>
+        </div>
+        <ol class="route" id="route"></ol>
+      </div>
+    </section>
+
+    <section id="monorepo" class="section" aria-labelledby="monorepo-title">
+      <div class="wrap two-col">
+        <div>
+          <p class="kicker">Arquitectura</p>
+          <h2 id="monorepo-title">Un monorepo, una ficha por proyecto</h2>
+          <p>Cada carpeta de <code>projects/</code> es un proyecto autocontenido: su programa o PoC, sus tests y una carpeta <code>docs/</code> con la misma estructura. Este portal es estático y se genera desde <code>data/projects.json</code>.</p>
+          <ul class="checklist">
+            <li>README con la misma ficha: qué hace, stack, puntos de interés y verificación.</li>
+            <li><code>docs/00</code> estado y plan · <code>01</code> subject · <code>02</code> guía de estudio · <code>03</code> defensa · <code>04</code> aprendizaje.</li>
+            <li>Tests en <code>tests/</code>; <code>Makefile</code> y <code>Dockerfile</code> cuando el subject lo pide.</li>
+            <li>CI que valida datos, enlaces y la coherencia entre la web y los README.</li>
+          </ul>
+        </div>
+        <div class="tree">
+          <pre><code>piscina-ciberseguridad-42/
+├── README.md
+├── data/projects.json      ← fuente de las fichas
+├── scripts/                ← build + QA de la web
+├── docs/                   ← este portal (GitHub Pages)
+│   ├── index.html
+│   └── assets/…
+├── projects/
+│   ├── Arachnida/   ↦ módulo 1
+│   ├── Ft_otp/      ↦ módulo 2
+│   ├── Ft_onion/    ↦ módulo 3
+│   ├── Reverseme/   ↦ módulo 4
+│   ├── Stockholm/   ↦ módulo 5
+│   ├── Iron_dome/   ↦ módulo 6
+│   ├── Inquisitor/  ↦ módulo 7
+│   ├── Vaccine/     ↦ módulo 8
+│   └── ft_otp_research/ ↦ anexo
+├── .github/workflows/ci.yml
+└── LICENSE</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">Piscina de Ciberseguridad 42</p>
+        <p class="footer-note">Material educativo de laboratorio. Todo lo ofensivo (ARP poisoning, ransomware, SQL injection) está pensado para entornos aislados y blancos autorizados: los subjects de 42 o tus propias máquinas de prácticas.</p>
+      </div>
+      <nav aria-label="Enlaces del pie">
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42" data-repo-link rel="noopener">Repositorio</a>
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42/blob/main/LICENSE" data-repo-link rel="noopener">MIT License</a>
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects" data-repo-link rel="noopener">projects/</a>
+      </nav>
+      <p class="footer-meta">© 2026 Alejandro Cárdenas (Nol3) · Hecho en 42 Málaga</p>
+    </div>
+  </footer>
+
+  <dialog id="detail" class="detail" aria-labelledby="detail-title">
+    <article>
+      <header class="detail-head">
+        <div>
+          <p class="detail-kicker" id="detail-kicker"></p>
+          <h2 id="detail-title"></h2>
+          <p class="detail-tagline" id="detail-tagline"></p>
+        </div>
+        <button class="detail-close" id="detail-close" type="button" aria-label="Cerrar ficha">✕</button>
+      </header>
+      <div class="detail-body" id="detail-body"></div>
+    </article>
+  </dialog>
+
+  <script src="assets/projects.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

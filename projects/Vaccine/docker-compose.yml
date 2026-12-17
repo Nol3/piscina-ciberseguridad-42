@@ -1,0 +1,45 @@
+# Vaccine — laboratorio: dos apps vulnerables reales (SQLite y MySQL/MariaDB)
+# y el contenedor `scanner` desde el que se ejecutan los tests.
+# Sin puertos publicados al host: todo se habla por la red interna `labnet`.
+
+name: vaccine-lab
+
+services:
+  sqlite-lab:
+    build: .
+    image: vaccine:latest
+    container_name: vaccine-sqlite
+    command: python tests/lab_sqlite.py 8000
+    networks:
+      - labnet
+
+  mysql-db:
+    image: mariadb:11
+    container_name: vaccine-mysql-db
+    environment:
+      MARIADB_ROOT_PASSWORD: labpass
+      MARIADB_DATABASE: vulnlab
+    volumes:
+      - ./tests/mysql_init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - labnet
+
+  mysql-lab:
+    image: vaccine:latest
+    container_name: vaccine-mysql
+    depends_on:
+      - mysql-db
+    command: sh -c "pip install --no-cache-dir -q pymysql && exec python tests/lab_mysql.py 8000"
+    networks:
+      - labnet
+
+  scanner:
+    image: vaccine:latest
+    container_name: vaccine-scanner
+    command: sleep infinity
+    networks:
+      - labnet
+
+networks:
+  labnet:
+    driver: bridge

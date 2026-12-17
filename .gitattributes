@@ -1,0 +1,15 @@
+# Normaliza a LF todo lo que se compila o ejecuta en Linux.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+Dockerfile text eol=lf
+Makefile text eol=lf
+
+# Fixtures binarios: nunca normalizar
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary

@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""vaccine — escáner didáctico de inyección SQL (42 Cybersecurity Piscine, módulo 8).
+
+    ./vaccine [-o ARCHIVO] [-X GET|POST] URL
+    ./vaccine -A "MiUserAgent/1.0" URL       (bonus: cabecera User-Agent)
+    ./vaccine -H "X-Forwarded-For: 127.0.0.1" URL
+
+- Analiza los parámetros de la URL (GET) o el formulario POST de la página.
+- Detecta inyección con: error, boolean, union y time (por motores).
+- Motores reconocidos: MySQL, SQLite, PostgreSQL, MSSQL, Oracle.
+- Si es vulnerable, volca bases de datos, tablas, columnas y filas.
+- Guarda todo en un fichero JSON (por defecto vaccine_data.json; se crea si no
+  existe en la primera ejecución).
+
+Solo para blancos legales (DVWA, sqli-labs, el lab incluido, PortSwigger...).
+"""
+
+import argparse
+import datetime
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from vaccine_lib import __version__  # noqa: E402
+from vaccine_lib import http as http_mod  # noqa: E402
+from vaccine_lib.dumper import Dumper  # noqa: E402
+from vaccine_lib.scanner import Scanner, ScannerError, targets_from  # noqa: E402
+
+DEFAULT_STORAGE = "vaccine_data.json"
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        prog="vaccine",
+        description="Detector de inyección SQL y volcado de datos (uso educativo).",
+    )
+    parser.add_argument("url", help="URL objetivo (con parámetros en GET o página con formulario POST)")
+    parser.add_argument("-o", dest="output", default=DEFAULT_STORAGE,
+                        help="fichero de almacenamiento (defecto: %s)" % DEFAULT_STORAGE)
+    parser.add_argument("-X", dest="method", default="GET",
+                        choices=["GET", "POST", "get", "post"],
+                        help="método HTTP (defecto: GET)")
+    parser.add_argument("-A", "--user-agent", dest="user_agent",
+                        default="vaccine/%s (42 piscine; lab)" % __version__,
+                        help="User-Agent de las peticiones (bonus)")
+    parser.add_argument("-H", "--header", dest="headers", action="append", default=[],
+                        metavar="'Nombre: valor'", help="cabecera extra (repetible)")
+    parser.add_argument("-t", "--timeout", type=float, default=15.0,
+                        help="timeout por petición en segundos (defecto 15)")
+    parser.add_argument("-v", "--verbose", action="store_true", help="mensajes de depuración")
+    parser.add_argument("--version", action="version", version="vaccine " + __version__)
+    return parser
+
+
+def parse_headers(raw_headers):
+    headers = {}
+    for raw in raw_headers:
+        if ":" not in raw:
+            raise ValueError("cabecera inválida (falta ':'): %s" % raw)
+        name, value = raw.split(":", 1)
+        headers[name.strip()] = value.strip()
+    return headers
+
+
+def load_storage(path):
+    """Carga el JSON de almacenamiento; lo crea si no existe (primera ejecución)."""
+    if not os.path.exists(path):
+        data = {"tool": "vaccine", "version": __version__, "scans": []}
+        save_storage(path, data)
+        return data
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        if not isinstance(data, dict) or not isinstance(data.get("scans"), list):
+            raise ValueError("estructura inesperada")
+    except (OSError, ValueError):
+        # fichero corrupto: no lo destruimos; empezamos uno nuevo vacío
+        data = {"tool": "vaccine", "version": __version__, "scans": []}
+    return data
+
+
+def save_storage(path, data):
+    folder = os.path.dirname(os.path.abspath(path))
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
+
+def print_report(record, storage_path):
+    print("=" * 72)
+    print("vaccine %s — %s %s" % (__version__, record["method"], record["url"]))
+    print("  User-Agent: %s" % record["request"]["user_agent"])
+    if not record["injectable"]:
+        print("  [-] no se ha detectado inyección SQL en los parámetros probados")
+        print("  [=] resultado guardado en %s" % storage_path)
+        return
+    print("  [+] INYECTABLE — parámetro: %s" % record["parameter"])
+    print("  [+] motor: %s   contexto: %s" % (record["engine"] or "desconocido",
+                                              record["context"]))
+    print("  [+] técnicas: %s" % ", ".join(record["techniques"]))
+    for name, payload in record["payloads"].items():
+        print("      payload %-14s %s" % (name + ":", payload))
+    dump = record.get("dump") or {}
+    if dump.get("error"):
+        print("  [!] volcado: %s" % dump["error"])
+    else:
+        print("  [+] bases de datos: %s" % (", ".join(dump.get("databases") or []) or "(ninguna)"))
+        print("  [+] tablas: %s" % (", ".join(dump.get("tables") or []) or "(ninguna)"))
+        for table, cols in (dump.get("columns") or {}).items():
+            print("      columnas %-16s %s" % (table + ":", ", ".join(cols)))
+        for table, rows in (dump.get("data") or {}).items():
+            print("  [+] datos de %s (%d filas):" % (table, len(rows)))
+            for row in rows:
+                print("      " + " | ".join(row))
+    print("  [=] resultado guardado en %s" % storage_path)
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        extra_headers = parse_headers(args.headers)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    client = http_mod.Client(timeout=args.timeout, user_agent=args.user_agent,
+                             extra_headers=extra_headers)
+    try:
+        targets = targets_from(args.url, args.method, client)
+    except ScannerError as exc:
+        sys.stderr.write("vaccine: %s\n" % exc)
+        return 1
+    except http_mod.HttpError as exc:
+        sys.stderr.write("vaccine: error de red: %s\n" % exc)
+        return 1
+
+    scanner = Scanner(client, verbose=args.verbose)
+    target = targets[0]
+    try:
+        result = scanner.scan(target)
+    except http_mod.HttpError as exc:
+        sys.stderr.write("vaccine: error de red durante el escaneo: %s\n" % exc)
+        return 1
+
+    record = result.as_dict()
+    record["timestamp"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    record["request"] = {"user_agent": args.user_agent, "headers": extra_headers}
+    record["dump"] = None
+
+    if result.injectable:
+        dumper = Dumper(scanner, result, verbose=args.verbose)
+        dump = dumper.dump()
+        record["dump"] = dump
+        record["dump_technique"] = dumper.method
+        if dumper.method == "blind" and "blind" not in record["techniques"]:
+            record["techniques"].append("blind")
+        record["engine"] = dump.get("database_engine") or record["engine"]
+        if args.verbose:
+            print("[*] peticiones extra del volcado: %d" % dumper.blind_requests)
+
+    storage = load_storage(args.output)
+    storage["scans"].append(record)
+    try:
+        save_storage(args.output, storage)
+    except OSError as exc:
+        sys.stderr.write("vaccine: no se pudo escribir %s: %s\n" % (args.output, exc))
+        return 1
+
+    print_report(record, args.output)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

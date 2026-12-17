@@ -1,0 +1,9 @@
+# LF para todo lo que Linux ejecuta/lee.
+* text=auto eol=lf
+
+vaccine text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+Makefile text eol=lf
+*.md text eol=lf

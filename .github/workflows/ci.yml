@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: Datos, READMEs, enlaces y portal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: projects.js está generado desde data/projects.json
+        run: python scripts/build_site_data.py --check
+      - name: QA estático (esquema, READMEs, enlaces, higiene)
+        run: python scripts/check_site.py
+      - name: Compilar todo el Python
+        run: python -m compileall -q projects scripts
+
+  tests:
+    name: Suites unitarias (Linux, Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Arachnida, ft_otp, Stockholm, Iron Dome y Vaccine
+        run: |
+          set -e
+          for dir in projects/Arachnida projects/Ft_otp projects/Stockholm projects/Iron_dome projects/Vaccine; do
+            echo "::group::$dir"
+            (cd "$dir" && python -m unittest discover -s tests)
+            echo "::endgroup::"
+          done
+      - name: Kit de investigación (oráculo y batería de aceptación sobre ft_otp)
+        env:
+          FT_OTP_PASSPHRASE: lab-test
+        run: |
+          set -e
+          KEY=3132333435363738393031323334353637383930313233343536373839303132
+          test "$(python projects/ft_otp_research/tools/oracle.py --key $KEY --at 1111111109)" = "138967"
+          test "$(python projects/ft_otp_research/tools/oracle.py --key $KEY --at 1111111260)" = "026349"
+          python projects/ft_otp_research/tools/check_ft_otp.py --prog projects/Ft_otp/ft_otp

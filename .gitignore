@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Salidas locales de ejecución (no versionar)
+projects/Arachnida/data/
+projects/Ft_otp/ft_otp.key
+projects/Reverseme/patched/
+projects/Vaccine/vaccine_data.json
+*.bak
