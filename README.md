@@ -108,6 +108,7 @@ python3 scripts/build_site_data.py --check  # verifica que está al día
 python3 scripts/check_site.py               # QA completo (datos, READMEs, enlaces, secretos)
 python3 scripts/sync_portal.py --check      # 0 = portal idéntico al subsitio del portfolio
 python3 scripts/sync_portal.py              # copia docs/ → ../Portfolio_Nol3/public/piscina-ciberseguridad-42
+python3 -m unittest discover -s scripts -p 'test_*.py' -v  # 4 tests del espejo (destino temporal)
 python3 -m http.server -d docs 8000         # previsualizar en http://127.0.0.1:8000/
 ```
 

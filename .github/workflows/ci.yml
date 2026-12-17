@@ -23,6 +23,8 @@ jobs:
         run: python scripts/check_site.py
       - name: Compilar todo el Python
         run: python -m compileall -q projects scripts
+      - name: Test de scripts/sync_portal.py (espejo temporal, drift y reparación)
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
 
   tests:
     name: Suites unitarias (Linux, Python 3.12)
