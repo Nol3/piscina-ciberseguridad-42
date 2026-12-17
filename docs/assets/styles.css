@@ -527,6 +527,9 @@ section[id] { scroll-margin-top: 84px; }
   gap: 42px;
   align-items: start;
 }
+.two-col > * { min-width: 0; }
+.tree { min-width: 0; }
+.tree pre { max-width: 100%; }
 .two-col p { color: var(--text-2); }
 .two-col code,
 .checklist code {
