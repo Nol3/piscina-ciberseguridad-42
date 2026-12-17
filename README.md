@@ -41,10 +41,12 @@ piscina-ciberseguridad-42/
 ├── data/projects.json            # fuente única de las fichas del portal
 ├── scripts/
 │   ├── build_site_data.py        # data/projects.json → docs/assets/projects.js
-│   └── check_site.py             # QA: datos, READMEs, enlaces, higiene
-├── docs/                         # portal estático (se publica con GitHub Pages)
+│   ├── check_site.py             # QA: datos, READMEs, enlaces, higiene
+│   └── sync_portal.py            # espeja docs/ al subsitio del portfolio (--check / --target)
+├── docs/                         # portal estático (Vercel + espejo GitHub Pages)
 │   ├── index.html
-│   └── assets/{styles.css,app.js,projects.js}
+│   ├── caso-estudio/index.html   # caso de estudio (Article + FAQPage + BreadcrumbList)
+│   └── assets/{styles.css,article.css,app.js,projects.js,og.png,captura-portal.png}
 ├── projects/
 │   ├── Arachnida/                # módulo 1
 │   ├── Ft_otp/                   # módulo 2
@@ -104,8 +106,15 @@ filtrable, fichas modales, ruta de estudio y **caso de estudio** en
 python3 scripts/build_site_data.py          # regenera docs/assets/projects.js
 python3 scripts/build_site_data.py --check  # verifica que está al día
 python3 scripts/check_site.py               # QA completo (datos, READMEs, enlaces, secretos)
+python3 scripts/sync_portal.py --check      # 0 = portal idéntico al subsitio del portfolio
+python3 scripts/sync_portal.py              # copia docs/ → ../Portfolio_Nol3/public/piscina-ciberseguridad-42
 python3 -m http.server -d docs 8000         # previsualizar en http://127.0.0.1:8000/
 ```
+
+`sync_portal.py` copia `docs/index.html`, `docs/caso-estudio/` y `docs/assets/` (no `robots.txt`
+ni `sitemap.xml` de la raíz) y compara SHA-256: con `--check` sale con código 1 y lista los
+ficheros que faltan, sobran o difieren; sin él deja un espejo exacto. Acepta `--target RUTA` para
+otro destino.
 
 **Moverlo a un subdominio propio.** El sitio usa rutas relativas, así que puede
 servirse en la raíz de cualquier subdominio sin tocar enlaces: añade `docs/CNAME`
