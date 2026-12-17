@@ -6,8 +6,10 @@ proyecto es autocontenido: su programa o laboratorio, sus tests y una carpeta
 `docs/` con el subject, la guía de estudio, el guion de defensa y el aprendizaje
 final.
 
-**[Portal web](https://nol3.github.io/piscina-ciberseguridad-42/)** ·
+**[Portal web](https://nol3.vercel.app/piscina-ciberseguridad-42/)** ·
+[Caso de estudio](https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/) ·
 [Repositorio](https://github.com/Nol3/piscina-ciberseguridad-42) · Licencia MIT
+(espejo en [GitHub Pages](https://nol3.github.io/piscina-ciberseguridad-42/))
 
 > Material **educativo de laboratorio**. Los PDFs de los subjects de 42 no se
 > incluyen; los documentos los citan por nombre y versión para trazabilidad.
@@ -91,8 +93,12 @@ El detalle de cada suite (qué cubre y con qué resultado) está en su README y 
 ## Portal web (`docs/`)
 
 Sitio estático sin dependencias ni build: `docs/index.html` + CSS + dos scripts
-y un JSON generado. Se publica tal cual con GitHub Pages (rama `main`, carpeta
-`/docs`).
+y un JSON generado. Se sirve como subsitio dentro del portfolio de Vercel en
+**https://nol3.vercel.app/piscina-ciberseguridad-42/** (y tiene espejo en
+GitHub Pages, rama `main`, carpeta `/docs`). Incluye portada con catálogo
+filtrable, fichas modales, ruta de estudio y **caso de estudio** en
+`docs/caso-estudio/` (Article + FAQPage + BreadcrumbList, imagen Open Graph
+1200×630 en `docs/assets/og.png`).
 
 ```bash
 python3 scripts/build_site_data.py          # regenera docs/assets/projects.js
@@ -101,12 +107,28 @@ python3 scripts/check_site.py               # QA completo (datos, READMEs, enlac
 python3 -m http.server -d docs 8000         # previsualizar en http://127.0.0.1:8000/
 ```
 
-**Añadir un título propio (subdominio).** El portal está listo para servirse en
-un subdominio: añade `docs/CNAME` con el nombre (p. ej. `piscina.tudominio.dev`),
-crea en tu proveedor DNS un registro `CNAME` de ese nombre apuntando a
-`nol3.github.io`, y en GitHub → *Settings → Pages → Custom domain* escribe el
-mismo nombre. Si lo sirves en la raíz de un subdominio, no hay que tocar rutas:
-todas las rutas del sitio son relativas.
+**Moverlo a un subdominio propio.** El sitio usa rutas relativas, así que puede
+servirse en la raíz de cualquier subdominio sin tocar enlaces: añade `docs/CNAME`
+con el nombre (p. ej. `piscina.tudominio.dev`), crea un registro DNS `CNAME`
+apuntando a `nol3.github.io` y declara el mismo dominio en GitHub → *Settings →
+Pages → Custom domain* (o en el proyecto de Vercel correspondiente).
+
+## Releases por módulo
+
+Cada módulo y el anexo tienen su propia release en GitHub con el resumen, las
+cifras verificadas y los enlaces a su README:
+
+| Módulo | Release |
+|---|---|
+| 1 · Arachnida | [modulo-01-arachnida](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-01-arachnida) |
+| 2 · ft_otp | [modulo-02-ft-otp](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-02-ft-otp) |
+| 3 · ft_onion | [modulo-03-ft-onion](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-03-ft-onion) |
+| 4 · Reverse me | [modulo-04-reverseme](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-04-reverseme) |
+| 5 · Stockholm | [modulo-05-stockholm](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-05-stockholm) |
+| 6 · Iron Dome | [modulo-06-iron-dome](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-06-iron-dome) |
+| 7 · Inquisitor | [modulo-07-inquisitor](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-07-inquisitor) |
+| 8 · Vaccine | [modulo-08-vaccine](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/modulo-08-vaccine) |
+| Anexo · ft_otp_research | [anexo-ft-otp-research](https://github.com/Nol3/piscina-ciberseguridad-42/releases/tag/anexo-ft-otp-research) |
 
 ## Seguridad y ética
 

@@ -72,6 +72,34 @@ def check_relative_links() -> None:
                 fail(f"enlace roto en {md.relative_to(ROOT).as_posix()}: {raw}")
 
 
+def read_png_size(path: Path):
+    head = path.read_bytes()[:24]
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def ld_json_blocks(html: str) -> list[str]:
+    return re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', html, flags=re.S)
+
+
+def check_html_links() -> None:
+    global REL_LINKS
+    attr_re = re.compile(r'(?:href|src)="([^"]+)"')
+    for htmlfile in sorted((ROOT / "docs").rglob("*.html")):
+        text = htmlfile.read_text(encoding="utf-8")
+        for raw in attr_re.findall(text):
+            target = raw.strip()
+            if not target or target.startswith(("http://", "https://", "mailto:", "data:", "#")):
+                continue
+            path = target.split("#", 1)[0].split("?", 1)[0]
+            if not path:
+                continue
+            REL_LINKS += 1
+            if not (htmlfile.parent / path).resolve().exists():
+                fail(f"enlace roto en {htmlfile.relative_to(ROOT).as_posix()}: {raw}")
+
+
 def check_text_hygiene(files: list[Path]) -> None:
     for p in files:
         if p.suffix.lower() not in TEXT_EXT:
@@ -210,6 +238,71 @@ def main() -> int:
             if not (site / "assets" / asset).exists():
                 fail(f"docs/assets/{asset} no existe")
 
+    # --- caso de estudio, Open Graph y sitemap ---
+    site_url = (meta.get("site") or "").rstrip("/")
+    if not site_url.startswith("https://"):
+        fail("meta.site debe ser una URL https del portal")
+    else:
+        case_url = site_url + "/caso-estudio/"
+        if meta.get("caseStudy") and meta["caseStudy"] != case_url:
+            fail("meta.caseStudy no coincide con meta.site + /caso-estudio/")
+        og = site / "assets" / "og.png"
+        if not og.exists():
+            fail("falta docs/assets/og.png")
+        else:
+            dims = read_png_size(og)
+            if dims != (1200, 630):
+                fail(f"docs/assets/og.png: dimensiones {dims}, se esperaban 1200x630")
+        if index.exists():
+            html = index.read_text(encoding="utf-8")
+            for needle in (f'<link rel="canonical" href="{site_url}/">',
+                           f'<meta property="og:url" content="{site_url}/">',
+                           f'<meta property="og:image" content="{site_url}/assets/og.png">',
+                           'name="twitter:card"', 'href="caso-estudio/"'):
+                if needle not in html:
+                    fail(f"index.html: falta {needle}")
+            try:
+                for block in ld_json_blocks(html):
+                    json.loads(block)
+            except json.JSONDecodeError as exc:
+                fail(f"index.html: JSON-LD inválido: {exc}")
+        case = site / "caso-estudio" / "index.html"
+        if not case.exists():
+            fail("falta docs/caso-estudio/index.html")
+        else:
+            chtml = case.read_text(encoding="utf-8")
+            for needle in (f'<link rel="canonical" href="{case_url}">',
+                           f'<meta property="og:url" content="{case_url}">',
+                           f'<meta property="og:image" content="{site_url}/assets/og.png">',
+                           'href="../assets/styles.css"', 'href="../assets/article.css"',
+                           'src="../assets/captura-portal.png"', 'href="../"'):
+                if needle not in chtml:
+                    fail(f"caso-estudio: falta {needle}")
+            if chtml.count('class="faq"') < 5:
+                fail("caso-estudio: menos de 5 preguntas frecuentes")
+            try:
+                types = [json.loads(b).get("@type") for b in ld_json_blocks(chtml)]
+                for t in ("Article", "FAQPage", "BreadcrumbList"):
+                    if t not in types:
+                        fail(f"caso-estudio: falta JSON-LD {t}")
+            except json.JSONDecodeError as exc:
+                fail(f"caso-estudio: JSON-LD inválido: {exc}")
+            if not (site / "assets" / "captura-portal.png").exists():
+                fail("falta docs/assets/captura-portal.png")
+        for name in ("sitemap.xml", "robots.txt"):
+            pf = site / name
+            if not pf.exists():
+                fail(f"falta docs/{name}")
+            elif site_url not in pf.read_text(encoding="utf-8"):
+                fail(f"docs/{name}: no contiene {site_url}")
+        sm = site / "sitemap.xml"
+        if sm.exists() and (site_url + "/caso-estudio/") not in sm.read_text(encoding="utf-8"):
+            fail("docs/sitemap.xml: falta la URL del caso de estudio")
+        stale_domain = re.compile(r"(?:https?://|www\.)[a-z0-9.-]*nol3\.tech", re.I)
+        for pf in site.rglob("*.html"):
+            if stale_domain.search(pf.read_text(encoding="utf-8")):
+                fail(f"{pf.relative_to(ROOT).as_posix()}: enlace a nol3.tech (dominio caducado)")
+
     # projects.js al día
     js_path = site / "assets" / "projects.js"
     if js_path.exists():
@@ -226,6 +319,7 @@ def main() -> int:
     files = walk_files()
     check_text_hygiene(files)
     check_relative_links()
+    check_html_links()
 
     return finish()
 

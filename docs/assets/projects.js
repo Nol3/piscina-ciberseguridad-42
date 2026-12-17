@@ -6,7 +6,10 @@ window.PISCINA_DATA = {
     "repoLabel": "Nol3/piscina-ciberseguridad-42",
     "branch": "main",
     "author": "Alejandro Cárdenas · Nol3",
-    "license": "MIT"
+    "license": "MIT",
+    "site": "https://nol3.vercel.app/piscina-ciberseguridad-42/",
+    "caseStudy": "https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/",
+    "pagesMirror": "https://nol3.github.io/piscina-ciberseguridad-42/"
   },
   "filters": [
     {

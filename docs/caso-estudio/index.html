@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caso de estudio · Piscina de Ciberseguridad 42 — 8 módulos, un monorepo y un portal</title>
+  <meta name="description" content="Cómo construí la Piscina de Ciberseguridad 42: 8 módulos y un anexo en un monorepo MIT con READMEs uniformes, 230 comprobaciones verificadas, CI en verde, portal estático, accesibilidad sin violaciones y límites escritos.">
+  <meta name="keywords" content="Piscina de Ciberseguridad 42, 42 Málaga, monorepo, ciberseguridad, Arachnida, ft_otp, ft_onion, Reverse me, Stockholm, Iron Dome, Inquisitor, Vaccine, Docker, Python, C, SQL injection, ARP poisoning, Tor, reversing, RAG">
+  <meta name="author" content="Alejandro Cárdenas Parejo">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070b14">
+  <link rel="canonical" href="https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='30' font-weight='700' fill='%2322d3ee' text-anchor='middle'%3E42%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Piscina de Ciberseguridad 42">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Caso de estudio · Piscina de Ciberseguridad 42: 8 módulos, un monorepo y un portal">
+  <meta property="og:description" content="Ocho módulos y un anexo en un monorepo MIT: READMEs uniformes, 230 comprobaciones verificadas, CI en verde, portal estático accesible y límites escritos.">
+  <meta property="og:url" content="https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/">
+  <meta property="og:image" content="https://nol3.vercel.app/piscina-ciberseguridad-42/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Piscina de Ciberseguridad 42 — 8 módulos, 9 proyectos, 230 comprobaciones verificadas">
+  <meta property="article:published_time" content="2026-12-17">
+  <meta property="article:modified_time" content="2026-12-17">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Caso de estudio · Piscina de Ciberseguridad 42">
+  <meta name="twitter:description" content="8 módulos, 9 proyectos y 230 comprobaciones verificadas en un monorepo con READMEs uniformes, QA y portal estático.">
+  <meta name="twitter:image" content="https://nol3.vercel.app/piscina-ciberseguridad-42/assets/og.png">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="../assets/article.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Ocho módulos, un monorepo y un portal: cómo construí la Piscina de Ciberseguridad 42",
+    "description": "Caso de estudio técnico de la Piscina de Ciberseguridad 42: 8 módulos y un anexo de investigación en un monorepo MIT, READMEs con ficha uniforme, documentación de estudio, 230 comprobaciones verificadas, CI, portal estático accesible y límites.",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "inLanguage": "es-ES",
+    "author": { "@type": "Person", "name": "Alejandro Cárdenas Parejo", "url": "https://nol3.vercel.app/" },
+    "publisher": { "@type": "Person", "name": "Alejandro Cárdenas Parejo", "url": "https://nol3.vercel.app/" },
+    "mainEntityOfPage": { "@type": "WebPage", "@id": "https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/" },
+    "image": "https://nol3.vercel.app/piscina-ciberseguridad-42/assets/og.png",
+    "about": {
+      "@type": "SoftwareApplication",
+      "name": "Piscina de Ciberseguridad 42",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "url": "https://nol3.vercel.app/piscina-ciberseguridad-42/",
+      "sameAs": ["https://github.com/Nol3/piscina-ciberseguridad-42"],
+      "programmingLanguage": ["Python", "C", "Shell", "SQL"],
+      "license": "https://opensource.org/licenses/MIT",
+      "description": "Ocho módulos de la piscine de ciberseguridad de 42 resueltos y verificados (web, criptografía, Tor, reversing, ransomware, detección, ARP/FTP y SQLi) más un anexo de investigación, con README, documentación de estudio y tests."
+    },
+    "keywords": "Piscina de Ciberseguridad 42, 42 Málaga, monorepo, ciberseguridad, Arachnida, ft_otp, ft_onion, Reverse me, Stockholm, Iron Dome, Inquisitor, Vaccine"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "¿Qué es la Piscina de Ciberseguridad 42?", "acceptedAnswer": {"@type": "Answer", "text": "Es la piscine temática de ciberseguridad de 42: ocho módulos en orden bloqueante (Arachnida, ft_otp, ft_onion, Reverse me, Stockholm, Iron Dome opcional, Inquisitor y Vaccine) más un anexo de investigación sobre ft_otp. Este monorepo reúne los 9 proyectos con su README, documentación de estudio, tests y laboratorios Docker, y un portal estático que los presenta."}},
+      {"@type": "Question", "name": "¿En qué orden se estudian los módulos?", "acceptedAnswer": {"@type": "Answer", "text": "En el de la piscine: 1 Arachnida (web y metadatos), 2 ft_otp (OTP), 3 ft_onion (Tor), 4 Reverse me (reversing), 5 Stockholm (ransomware), 6 Iron Dome (detección, opcional), 7 Inquisitor (ARP y FTP), 8 Vaccine (SQLi). El anexo ft_otp_research acompaña al módulo 2."}},
+      {"@type": "Question", "name": "¿Hace falta Docker para ejecutar los tests?", "acceptedAnswer": {"@type": "Answer", "text": "Solo para los laboratorios de ft_onion, Stockholm (docker-test), Iron Dome (integración como root), Inquisitor y Vaccine. Las suites unitarias de Arachnida, ft_otp, Stockholm, Iron Dome y Vaccine funcionan con Python 3.8+. Reverse me necesita Linux o WSL con gcc y los binarios originales del subject pasados con ORIG=."}},
+      {"@type": "Question", "name": "¿Se pueden usar estas herramientas contra cualquier sistema?", "acceptedAnswer": {"@type": "Answer", "text": "No. Inquisitor, Stockholm y Vaccine son pruebas de concepto educativas con instrucciones de los subjects de 42: solo valen para un entorno de laboratorio aislado o para blancos autorizados. Usarlas contra sistemas ajenos es ilegal. El repositorio incluye avisos de ética en cada README y en el pie del portal."}},
+      {"@type": "Question", "name": "¿Dónde está el código y bajo qué licencia?", "acceptedAnswer": {"@type": "Answer", "text": "En https://github.com/Nol3/piscina-ciberseguridad-42, público y con licencia MIT. Cada proyecto vive en projects/<Nombre> con su README, docs/ (00 a 04 y NOTAS), tests/ y Makefile; el portal está en docs/ y se genera desde data/projects.json. Los PDFs de los subjects no se incluyen."}},
+      {"@type": "Question", "name": "¿Por qué el portal está en nol3.vercel.app y no en un subdominio propio?", "acceptedAnswer": {"@type": "Answer", "text": "El dominio nol3.tech caducó, así que el portal se sirve como subsitio estático dentro del portfolio de Vercel en https://nol3.vercel.app/piscina-ciberseguridad-42/, con espejo en GitHub Pages. Todas las rutas son relativas: si algún día hay un subdominio propio, basta un CNAME y un registro DNS."}}
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Portfolio", "item": "https://nol3.vercel.app/"},
+      {"@type": "ListItem", "position": 2, "name": "Piscina de Ciberseguridad 42", "item": "https://nol3.vercel.app/piscina-ciberseguridad-42/"},
+      {"@type": "ListItem", "position": 3, "name": "Caso de estudio", "item": "https://nol3.vercel.app/piscina-ciberseguridad-42/caso-estudio/"}
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../">
+        <span class="logo-mark" aria-hidden="true">42</span>
+        <span class="brand-text">
+          <span class="brand-name">Piscina de Ciberseguridad</span>
+          <span class="brand-tag">Piscine Pedago · 42 Málaga</span>
+        </span>
+      </a>
+      <nav aria-label="Principal">
+        <a href="../#proyectos">Proyectos</a>
+        <a href="../#ruta">Ruta</a>
+        <a href="../#monorepo">Monorepo</a>
+        <a class="nav-ext" href="https://github.com/Nol3/piscina-ciberseguridad-42" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <article class="article-wrap">
+      <nav aria-label="Migas de pan">
+        <a class="crumbs" href="../">
+          <span>&lt;AC<span style="color: var(--accent)">.</span>dev /&gt;</span>
+          <span class="sep">/</span><span>proyectos</span>
+          <span class="sep">/</span><span>piscina-ciberseguridad-42</span>
+          <span class="sep">/</span><span class="here">caso-estudio</span>
+        </a>
+      </nav>
+
+      <header class="article-head">
+        <p class="kicker">Caso de estudio · Piscina de Ciberseguridad 42</p>
+        <h1>Ocho módulos, un monorepo y un portal: <span class="grad">cómo construí la Piscina de Ciberseguridad 42</span></h1>
+        <p class="article-lead">Ocho proyectos de la piscine de ciberseguridad de 42, cada uno con su carpeta y sus tests. El reto no era resolverlos, sino convertirlos en algo legible: un monorepo con una ficha uniforme por proyecto, documentación de estudio y defensa, un portal que los explique en treinta segundos y una verificación automática que no dependa de mi palabra.</p>
+        <p class="article-meta">Alejandro Cárdenas Parejo · 17 de diciembre de 2026 · Lectura ~8 min</p>
+        <div class="article-cta">
+          <a class="btn btn-primary" href="../">Abrir el portal <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://github.com/Nol3/piscina-ciberseguridad-42" rel="noopener">Código en GitHub <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="https://nol3.vercel.app/#piscina-ciberseguridad-42">Ficha en el portfolio</a>
+        </div>
+        <ul class="chips-row" aria-label="Cifras clave">
+          <li class="ok">230 comprobaciones verificadas</li>
+          <li>8 módulos + 1 anexo</li>
+          <li>0 dependencias externas en los módulos Python</li>
+          <li>CI: QA + suites unitarias</li>
+          <li>axe: 0 violaciones</li>
+        </ul>
+      </header>
+
+      <figure class="article-figure">
+        <img src="../assets/captura-portal.png" alt="Portada del portal de la Piscina de Ciberseguridad 42: titular, cifras (8 módulos, 9 proyectos, 230 comprobaciones) y catálogo de proyectos" width="1366" height="900" loading="eager" decoding="async">
+        <figcaption>El portal: portada con las cifras del repositorio y el catálogo filtrable de los 9 proyectos.</figcaption>
+      </figure>
+
+      <div class="callout"><strong>Qué es real y qué no.</strong> Las cifras de esta página salen de ejecuciones del 17 de diciembre de 2026: suites locales, CI de GitHub Actions, Playwright sobre la URL publicada y axe-core. La CI cubre las suites unitarias y el kit de investigación en Linux; los laboratorios Docker (ft_onion, Stockholm, Iron Dome, Inquisitor y Vaccine) se ejecutaron en local con Docker Desktop y no corren en la CI. Los PDFs de los subjects no se redistribuyen: los documentos los citan por nombre y versión.</div>
+
+      <div class="article-body">
+        <h2>El problema: ocho carpetas que no se leían como un conjunto</h2>
+        <p>Cada módulo había crecido por su cuenta: su programa o su laboratorio, su README y una carpeta <code>docs/</code> con subject, guía de estudio, guion de defensa y notas. Ese material servía para preparar una peer-evaluation, pero no para enseñárselo a nadie en treinta segundos: sin una entrada común, sin una ficha homogénea y sin una forma de comprobar que lo que dice el README se corresponde con lo que hay en <code>projects/</code>.</p>
+        <p>La piscine además impone un orden bloqueante —cada módulo se apoya en el anterior— y el material ofensivo (ARP poisoning, ransomware, SQL injection) exige un marco claro de laboratorio. El objetivo pasó a ser: <strong>un monorepo público con los 9 proyectos, una ficha uniforme por README, un portal estático que los presente y una QA que detecte incoherencias antes de publicar</strong>.</p>
+
+        <h2>Qué contiene: 8 módulos y un anexo</h2>
+        <p>La tabla es la misma que sirve el portal desde <code>data/projects.json</code>. Cada proyecto enlaza a su README en GitHub, donde están el stack completo, los puntos de interés y la verificación.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">#</th><th scope="col">Proyecto</th><th scope="col">Qué resuelve</th><th scope="col">Stack</th><th scope="col">Verificación</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Arachnida"><strong>Arachnida</strong></a></td><td>Crawler BFS de imágenes (<code>spider</code>), parser de metadatos EXIF/PNG/GIF/BMP y borrado sin recomprimir (<code>scorpion -d</code>)</td><td>Python 3 stdlib</td><td>26 tests</td></tr>
+              <tr><td>2</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Ft_otp"><strong>ft_otp</strong></a></td><td>TOTP/HOTP desde cero, semilla cifrada y autenticada (PBKDF2 + HMAC-CTR), QR propio y GUI</td><td>Python 3 stdlib, tkinter</td><td>80 tests · oathtool 6/6 · 13/13 aceptación</td></tr>
+              <tr><td>3</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Ft_onion"><strong>ft_onion</strong></a></td><td>nginx + SSH 4242 como servicio oculto Tor v3, sin abrir puertos al host</td><td>Docker, Tor, nginx, OpenSSH</td><td>9/9 checks · HTTP 200 por el .onion</td></tr>
+              <tr><td>4</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Reverseme"><strong>Reverse me</strong></a></td><td>Tres binarios ELF resueltos (password + <code>source.c</code>) y parcheados en el bonus sin <code>LD_PRELOAD</code></td><td>C, objdump, readelf, Python</td><td>16/16 checks</td></tr>
+              <tr><td>5</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Stockholm"><strong>Stockholm</strong></a></td><td>Ransomware didáctico: ChaCha20 + PBKDF2 + HMAC-SHA256 sobre <code>~/infection</code>, con restauración</td><td>Python 3 stdlib, Docker</td><td>24 tests (Windows, WSL y Debian)</td></tr>
+              <tr><td>6</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Iron_dome"><strong>Iron Dome</strong> <span style="color:var(--muted)">(opcional)</span></a></td><td>Daemon de detección desde <code>/proc</code>: lectura masiva, cripto por CPU y entropía de Shannon contra línea base</td><td>Python 3 stdlib, Docker</td><td>27 checks (12 + 15) · 9 MB RSS</td></tr>
+              <tr><td>7</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Inquisitor"><strong>Inquisitor</strong></a></td><td>ARP poisoning full-duplex + sniffer FTP con libpcap que restaura las tablas al recibir <code>SIGINT</code></td><td>C11, libpcap, Docker lab</td><td>22 checks (8 + 14)</td></tr>
+              <tr><td>8</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/Vaccine"><strong>Vaccine</strong></a></td><td>Escáner SQLi con error, boolean, union y time; 5 motores; volcado de bases, tablas, columnas y filas</td><td>Python 3 stdlib, SQLite, MariaDB</td><td>26 checks (13 + 13)</td></tr>
+              <tr><td>—</td><td><a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects/ft_otp_research"><strong>ft_otp_research</strong></a></td><td>Anexo: 93 repos rastreados (16 clonados, 10 ejecutados) y kit de verificación con oráculo, reloj congelado y batería de 13 checks</td><td>Python 3 stdlib, Docker, oathtool</td><td>oráculo = oathtool 2.6.7 · 13/13</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Arquitectura: un monorepo con una ficha por proyecto</h2>
+        <p>La estructura es deliberadamente aburrida: una carpeta por proyecto con la misma forma, una carpeta de sitio estático y dos scripts que separan la generación de la validación.</p>
+        <pre><code>piscina-ciberseguridad-42/
+├── README.md                     catálogo, estructura y comandos de verificación
+├── LICENSE                       MIT
+├── data/projects.json            fuente única de las fichas del portal
+├── scripts/
+│   ├── build_site_data.py        JSON → docs/assets/projects.js
+│   └── check_site.py             QA: esquema, READMEs, enlaces y secretos
+├── docs/                         portal estático (GitHub Pages / Vercel)
+│   ├── index.html
+│   ├── caso-estudio/index.html   este artículo
+│   └── assets/                   styles.css, article.css, app.js, projects.js, og.png…
+├── projects/
+│   ├── Arachnida/   Ft_otp/   Ft_onion/   Reverseme/
+│   ├── Stockholm/   Iron_dome/ Inquisitor/ Vaccine/
+│   └── ft_otp_research/
+└── .github/workflows/ci.yml      QA + suites unitarias en Linux</code></pre>
+        <p>Dentro de cada proyecto se repite el mismo esqueleto: <code>README.md</code> con la ficha uniforme, <code>docs/00_EMPEZAR_AQUI.md</code> (estado y plan de estudio), <code>01_EL_SUBJECT.md</code> (contrato y decisiones), <code>02_GUIA_DE_ESTUDIO.md</code> (el código por dentro), <code>03_DEFENSA.md</code> (demo y preguntas de peer-evaluation), <code>04_APRENDIZAJE.md</code> (checklist, autoexamen y micro-reto) y <code>NOTAS.md</code>, además de <code>tests/</code> y el <code>Makefile</code> o <code>docker-compose.yml</code> que pida el subject.</p>
+
+        <h2>Tres decisiones que sostienen el resto</h2>
+        <h3>1. El README abre con la misma ficha y cierra con el aprendizaje</h3>
+        <p>Los nueve README empiezan con el mismo bloque: módulo, qué hace, stack, puntos de interés y verificación. Y terminan con <strong>Aprendizajes clave</strong>, <strong>Notas de seguridad y ética</strong> y un <strong>Punto final — aprendizaje</strong> que enlaza a <code>docs/04_APRENDIZAJE.md</code>. El proyecto no se considera cerrado cuando el código pasa, sino cuando quien lo estudió puede contestar de memoria su autoexamen y explicarlo en dos minutos. El README de Stockholm respeta el límite de 50 líneas del subject (48) sin perder su ficha; el detalle vive en <code>docs/</code>.</p>
+        <h3>2. Una sola fuente de datos para el portal</h3>
+        <p>El catálogo, los filtros, las fichas modales y la ruta de estudio salen de <code>data/projects.json</code>. <code>scripts/build_site_data.py</code> genera <code>docs/assets/projects.js</code> y <code>scripts/check_site.py</code> falla si ambos difieren. El QA también valida la estructura del JSON, la suma de comprobaciones (230), que cada proyecto tenga su README con las secciones obligatorias, que los 100+ enlaces relativos apunten a ficheros reales y que no aparezcan rutas personales ni patrones de secretos.</p>
+        <h3>3. El repo público es una copia curada, no la carpeta de trabajo</h3>
+        <p>La fuente local contenía rutas de mi máquina, referencias a mi vault de estudio y material de otros repositorios. La copia pública se limpió antes de publicar: sin PDFs de subjects, sin binarios originales del intra (Reverse me se vale de <code>ORIG=</code>), sin rutas locales de Windows y sin credenciales reales. Las contraseñas de los laboratorios (<code>student:student</code>, <code>labpass</code>) son fijas y de juguete; cada README lo declara y el portal repite el aviso. <code>check_site.py</code> falla si vuelve a colarse una ruta personal o un patrón de token.</p>
+
+        <h2>Lo que dicen los números (y lo que no)</h2>
+        <p>Datos medidos el 17 de diciembre de 2026. Cada fila se comprobó con un comando o abriendo la URL; no hay estimaciones.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Métrica</th><th scope="col">Valor</th><th scope="col">Cómo se mide</th></tr></thead>
+            <tbody>
+              <tr><td>Proyectos publicados</td><td><strong>9</strong> (8 módulos + anexo)</td><td><code>data/projects.json</code> y <code>projects/</code>; <code>check_site.py</code> exige 9 y 8 módulos en orden 1–8</td></tr>
+              <tr><td>Comprobaciones verificadas</td><td><strong>230</strong></td><td>26 + 80 + 9 + 16 + 24 + 27 + 22 + 26 (Arachnida … Vaccine); el anexo no suma; el QA exige que la suma sea 230</td></tr>
+              <tr><td>Suites unitarias locales</td><td>26 · 80 · 24 · 12 · 13 OK</td><td>Arachnida, ft_otp, Stockholm, Iron Dome y Vaccine (con 2 y 1 skips en Windows por GUI/symlinks)</td></tr>
+              <tr><td>Laboratorios Docker locales</td><td>9/9 · 16/16 · 27 · 22 · 26 OK</td><td>ft_onion, Reverse me (WSL), Iron Dome, Inquisitor y Vaccine; el HTTP 200 por el <code>.onion</code> se comprobó con un cliente Tor SOCKS</td></tr>
+              <tr><td>CI de GitHub Actions</td><td><strong>2 jobs en verde</strong></td><td>job <code>qa</code> (projects.js al día + check_site + compileall) y job <code>tests</code> (5 suites unitarias + oráculo y <code>check_ft_otp</code> 13/13)</td></tr>
+              <tr><td>QA estático</td><td>9 proyectos · 230 checks · 100+ enlaces relativos</td><td><code>python3 scripts/check_site.py</code>: esquema, READMEs, enlaces, rutas personales y secretos</td></tr>
+              <tr><td>Navegador real (Playwright)</td><td>9 tarjetas · filtros y búsqueda · ficha modal</td><td>Filtro «Redes» → 2 (ft_onion, Inquisitor); búsqueda «sqli» → 1 (Vaccine); 0 errores de consola; móvil 390 px sin scroll horizontal</td></tr>
+              <tr><td>Accesibilidad (axe)</td><td><strong>0 violaciones</strong></td><td>WCAG 2 A/AA y 2.1/2.2 AA sobre la portada y la ficha modal; 29 comprobaciones superadas en portada</td></tr>
+              <tr><td>Portal</td><td>estático · sin dependencias externas · 1200×630 OG</td><td>HTML + CSS + dos scripts y un JSON generado; portada, caso de estudio, <code>robots.txt</code> y <code>sitemap.xml</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn"><strong>Lo que la CI no hace (a propósito).</strong> Los laboratorios Docker de ft_onion, Stockholm, Iron Dome, Inquisitor y Vaccine necesitan Docker-in-Docker, contenedores privilegiados o redes propias; por eso se verificaron en local y la CI solo ejecuta las suites unitarias de Python y el kit de investigación. Las cifras de los labs de esta página son de esa ejecución local, no de la CI. El anexo <code>ft_otp_research</code> no es un módulo oficial de la piscine.</div>
+
+        <h2>Límites escritos en el propio repositorio</h2>
+        <ul>
+          <li><strong>Sin PDFs de subjects:</strong> son material del intra de 42; los documentos los citan por nombre y versión (v1.00) sin redistribuirlos.</li>
+          <li><strong>Reverse me no incluye los binarios originales:</strong> el subject pide la contraseña y el <code>source.c</code>; los tests los buscan con <code>ORIG=/ruta/a/reverseme</code>.</li>
+          <li><strong>La CI no reproduce los labs Docker:</strong> unitarias y kit sí; los laboratorios son verificaciones locales documentadas.</li>
+          <li><strong>Los módulos ofensivos son de laboratorio:</strong> Inquisitor, Stockholm y Vaccine no deben usarse fuera de un entorno aislado o de blancos autorizados.</li>
+          <li><strong>El portal es estático:</strong> no hay backend ni analítica; las fichas se generan en el navegador desde <code>projects.json</code>.</li>
+          <li><strong>El anexo no cuenta como módulo:</strong> sirve al módulo 2 y se marca como «anexo» en el portal y en el catálogo.</li>
+        </ul>
+
+        <h2>Cómo se estudia (y cómo se defiende)</h2>
+        <p>Cada módulo propone tres pasadas: lee <code>docs/00_EMPEZAR_AQUI.md</code> para saber qué está verificado, abre <code>02_GUIA_DE_ESTUDIO.md</code> con el código al lado y ensaya <code>03_DEFENSA.md</code> en voz alta. El cierre es <code>04_APRENDIZAJE.md</code>: una checklist de lo que debes saber hacer, seis preguntas de autoexamen y un micro-reto para tocar código sin romper los tests. En el portal se puede filtrar por área —Web y OSINT, Criptografía, Redes, Reversing, Malware, Detección, SQLi, Investigación— y leer la ficha de cada proyecto sin abrir el repositorio; para estudiarlo, lo correcto es abrirlo.</p>
+        <p>El portal no sustituye al README: el README es el contrato. El portal sirve para descubrir el conjunto y para que cualquier persona pueda ver, en una sola pantalla, qué hace cada módulo, con qué stack se resolvió y cómo se verificó.</p>
+
+        <h2>Preguntas frecuentes</h2>
+        <details class="faq"><summary>¿Qué es la Piscina de Ciberseguridad 42?</summary><p>Es la piscine temática de ciberseguridad de 42: ocho módulos en orden bloqueante (Arachnida, ft_otp, ft_onion, Reverse me, Stockholm, Iron Dome opcional, Inquisitor y Vaccine) más un anexo de investigación sobre ft_otp. Este monorepo reúne los 9 proyectos con su README, documentación de estudio, tests y laboratorios Docker, y un portal estático que los presenta.</p></details>
+        <details class="faq"><summary>¿En qué orden se estudian los módulos?</summary><p>En el de la piscine: 1 Arachnida (web y metadatos), 2 ft_otp (OTP), 3 ft_onion (Tor), 4 Reverse me (reversing), 5 Stockholm (ransomware), 6 Iron Dome (detección, opcional), 7 Inquisitor (ARP y FTP), 8 Vaccine (SQLi). El anexo ft_otp_research acompaña al módulo 2.</p></details>
+        <details class="faq"><summary>¿Hace falta Docker para ejecutar los tests?</summary><p>Solo para los laboratorios de ft_onion, Stockholm (docker-test), Iron Dome (integración como root), Inquisitor y Vaccine. Las suites unitarias de Arachnida, ft_otp, Stockholm, Iron Dome y Vaccine funcionan con Python 3.8+. Reverse me necesita Linux o WSL con gcc y los binarios originales del subject pasados con <code>ORIG=</code>.</p></details>
+        <details class="faq"><summary>¿Se pueden usar estas herramientas contra cualquier sistema?</summary><p>No. Inquisitor, Stockholm y Vaccine son pruebas de concepto educativas con instrucciones de los subjects de 42: solo valen para un entorno de laboratorio aislado o para blancos autorizados. Usarlas contra sistemas ajenos es ilegal. El repositorio incluye avisos de ética en cada README y en el pie del portal.</p></details>
+        <details class="faq"><summary>¿Dónde está el código y bajo qué licencia?</summary><p>En <a href="https://github.com/Nol3/piscina-ciberseguridad-42">github.com/Nol3/piscina-ciberseguridad-42</a>, público y con licencia MIT. Cada proyecto vive en <code>projects/&lt;Nombre&gt;</code> con su README, <code>docs/</code> (00 a 04 y NOTAS), <code>tests/</code> y <code>Makefile</code>; el portal está en <code>docs/</code> y se genera desde <code>data/projects.json</code>. Los PDFs de los subjects no se incluyen.</p></details>
+        <details class="faq"><summary>¿Por qué el portal está en nol3.vercel.app y no en un subdominio propio?</summary><p>El dominio nol3.tech caducó, así que el portal se sirve como subsitio estático dentro del portfolio de Vercel en <a href="https://nol3.vercel.app/piscina-ciberseguridad-42/">nol3.vercel.app/piscina-ciberseguridad-42/</a>, con espejo en GitHub Pages. Todas las rutas son relativas: si algún día hay un subdominio propio, basta un CNAME y un registro DNS.</p></details>
+
+        <h2>Seguir leyendo</h2>
+        <ul>
+          <li><a href="../">Portal de la Piscina de Ciberseguridad 42</a> — catálogo filtrable y fichas.</li>
+          <li><a href="https://github.com/Nol3/piscina-ciberseguridad-42">Repositorio en GitHub</a> — README raíz, proyectos y CI.</li>
+          <li><a href="https://github.com/Nol3/piscina-ciberseguridad-42/blob/main/README.md">README raíz</a> — catálogo, estructura y comandos de verificación.</li>
+          <li><a href="https://github.com/Nol3/piscina-ciberseguridad-42/releases">Releases por módulo</a> — una release por módulo y una para el anexo.</li>
+          <li><a href="https://github.com/Nol3/piscina-ciberseguridad-42/blob/main/LICENSE">Licencia MIT</a> y <a href="https://nol3.vercel.app/">portfolio de Alejandro Cárdenas</a>.</li>
+        </ul>
+      </div>
+
+      <footer class="article-footer">
+        <span>© 2026 Alejandro Cárdenas (Nol3) · Piscina de Ciberseguridad 42 · MIT</span>
+        <span><a href="../">Volver al portal</a> · <a href="https://github.com/Nol3/piscina-ciberseguridad-42">GitHub</a></span>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-brand">Piscina de Ciberseguridad 42</p>
+        <p class="footer-note">Material educativo de laboratorio. Todo lo ofensivo (ARP poisoning, ransomware, SQL injection) está pensado para entornos aislados y blancos autorizados: los subjects de 42 o tus propias máquinas de prácticas.</p>
+      </div>
+      <nav aria-label="Enlaces del pie">
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42" rel="noopener">Repositorio</a>
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42/blob/main/LICENSE" rel="noopener">MIT License</a>
+        <a href="https://github.com/Nol3/piscina-ciberseguridad-42/tree/main/projects" rel="noopener">projects/</a>
+      </nav>
+      <p class="footer-meta">© 2026 Alejandro Cárdenas (Nol3) · Hecho en 42 Málaga</p>
+    </div>
+  </footer>
+
+</body>
+</html>
