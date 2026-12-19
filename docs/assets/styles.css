@@ -145,6 +145,12 @@ a:hover { color: #7ee7f7; }
   margin-left: 6px;
 }
 .site-header nav .nav-ext:hover { background: rgba(34, 211, 238, 0.12); color: var(--accent); }
+.site-header nav .nav-portfolio {
+  color: var(--accent);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  margin-right: 6px;
+}
+.site-header nav .nav-portfolio:hover { background: rgba(34, 211, 238, 0.12); color: var(--accent); }
 
 /* ---------- Hero ---------- */
 
@@ -736,6 +742,7 @@ body.modal-open { overflow: hidden; }
   .brand-tag { display: none; }
   .site-header nav a { padding: 7px 9px; font-size: 0.85rem; }
   .site-header nav .nav-ext { margin-left: 0; }
+  .site-header nav .nav-portfolio { margin-right: 0; }
   .detail-head { padding: 18px 18px 12px; }
   .detail-body { padding: 14px 18px 20px; }
   .search, .search input { width: 100%; }
